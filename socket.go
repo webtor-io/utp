@@ -595,6 +595,13 @@ func (s *Socket) ReadFrom(p []byte) (n int, addr net.Addr, err error) {
 	case <-s.connDeadlines.read.passed.LockedChan(&mu):
 		err = errTimeout
 		return
+	case <-s.destroyed.LockedChan(&mu):
+		// Socket has been torn down (Close → lazyDestroy when no conns, or
+		// ForceClose). Without this case, callers using the Socket as a
+		// net.PacketConn (e.g. dht.Server.serve reading via ReadFrom) stay
+		// blocked on s.unusedReads forever, since unusedReads is never closed.
+		err = io.EOF
+		return
 	}
 }
 
