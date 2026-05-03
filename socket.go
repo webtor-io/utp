@@ -543,6 +543,22 @@ func (s *Socket) Close() error {
 	return nil
 }
 
+// ForceClose closes the socket and destroys it immediately, tearing down any
+// active connections. Unlike Close(), it does not wait for connections to
+// drain via lazyDestroy(); use it when the caller needs the underlying
+// PacketConn (and the reader() goroutine that reads from it) to go away
+// deterministically — e.g. inside a torrent.Client.Close() that drops peer
+// conns asynchronously and would otherwise leak the reader past the call.
+func (s *Socket) ForceClose() error {
+	mu.Lock()
+	defer mu.Unlock()
+	s.closed.Set()
+	if !s.destroyed.IsSet() {
+		s.destroy()
+	}
+	return nil
+}
+
 func (s *Socket) lazyDestroy() {
 	if len(s.conns) != 0 {
 		return
