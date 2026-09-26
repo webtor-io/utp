@@ -1,6 +1,6 @@
 module github.com/anacrolix/utp
 
-go 1.20
+go 1.25.0
 
 require (
 	github.com/anacrolix/envpprof v1.3.0
@@ -8,7 +8,7 @@ require (
 	github.com/anacrolix/sync v0.4.0
 	github.com/bradfitz/iter v0.0.0-20191230175014-e8f45d346db8
 	github.com/stretchr/testify v1.8.3
-	golang.org/x/net v0.10.0
+	golang.org/x/net v0.55.0
 )
 
 require (
